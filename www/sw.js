@@ -1,4 +1,4 @@
-const CACHE_NAME = "kaoyan-vocab-sm2-v1";
+const CACHE_NAME = "kaoyan-vocab-sm2-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,9 @@ const ASSETS = [
   "./js/quiz.js",
   "./js/app.js",
   "./data/kaoyan_words.json",
-  "./assets/icon.svg"
+  "./assets/icon.svg",
+  "./assets/apple-touch-icon.png",
+  "./assets/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

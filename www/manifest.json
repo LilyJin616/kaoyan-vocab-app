@@ -3,16 +3,29 @@
   "short_name": "研词打卡",
   "description": "涵盖2027考研英语完整大纲6603词，重点标注近10年高频词义与熟词僻义，每日选择题挑战+动态SM-2记忆曲线科学打卡。",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F5F7FB",
   "theme_color": "#2E5BFF",
   "icons": [
     {
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./assets/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
