@@ -1,0 +1,14 @@
+{
+  "version": "2027.1",
+  "title": "考研英语完整大纲词库（含近10年重点词义精注）",
+  "yearsRange": "2017-2026",
+  "stats": {
+    "total": 6603,
+    "tier_core_10y": 546,
+    "tier_must_know": 2444,
+    "tier_basic": 2583,
+    "tier_advanced": 1030,
+    "familiar_uncommon": 145,
+    "with_phrases": 3967
+  }
+}

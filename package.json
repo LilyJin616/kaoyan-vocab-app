@@ -1,0 +1,24 @@
+{
+  "name": "kaoyan-vocab-app",
+  "version": "1.0.0",
+  "description": "研词打卡 - 考研英语完整大纲词库（近10年重点词义精注）+ 每日选择题挑战 + SM-2 动态记忆曲线手机 App",
+  "private": true,
+  "scripts": {
+    "preview": "python scripts/preview_server.py",
+    "build:data": "python scripts/build_dataset.py",
+    "cap:add:android": "npx cap add android",
+    "cap:add:ios": "npx cap add ios",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "cap:open:ios": "npx cap open ios",
+    "build:apk": "npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}

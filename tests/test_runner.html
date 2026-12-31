@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>SM-2 &amp; Quiz Engine Unit Tests</title>
+</head>
+<body>
+  <pre id="result">RUNNING</pre>
+  <script src="../www/js/sm2.js"></script>
+  <script src="../www/js/storage.js"></script>
+  <script src="../www/js/quiz.js"></script>
+  <script>
+    (async function runTests() {
+      const logs = [];
+      function assert(cond, msg) {
+        if (!cond) throw new Error("ASSERTION FAILED: " + msg);
+        logs.push("PASS: " + msg);
+      }
+
+      try {
+        // 1. Test SM-2 quality evaluation
+        assert(SM2.evaluateQuality({ isCorrect: true, responseMs: 2000 }) === 5, "Fast correct -> q=5");
+        assert(SM2.evaluateQuality({ isCorrect: true, responseMs: 5000 }) === 4, "Normal correct -> q=4");
+        assert(SM2.evaluateQuality({ isCorrect: true, responseMs: 12000 }) === 3, "Slow correct -> q=3");
+        assert(SM2.evaluateQuality({ isCorrect: true, responseMs: 1500, usedHint: true }) === 3, "Hint used -> q=3");
+        assert(SM2.evaluateQuality({ isCorrect: false, responseMs: 1500 }) === 1, "Wrong answer -> q=1");
+
+        // 2. Test SM-2 interval progression & lapse reset
+        let r = SM2.createInitialRecord(1);
+        r = SM2.sm2Review(r, 5, "2026-12-31");
+        assert(r.reps === 1 && r.interval === 1 && r.dueDate === "2027-01-01" && r.ef === 2.6, "Rep 1 (q=5): interval=1, EF=2.60");
+
+        r = SM2.sm2Review(r, 4, "2027-01-01");
+        assert(r.reps === 2 && r.interval === 6 && r.dueDate === "2027-01-07", "Rep 2 (q=4): interval=6");
+
+        r = SM2.sm2Review(r, 5, "2027-01-07");
+        assert(r.reps === 3 && r.interval >= 15, "Rep 3 (q=5): interval grows dynamically (" + r.interval + "d)");
+
+        const afterWrong = SM2.sm2Review(r, 1, "2027-01-23");
+        assert(afterWrong.reps === 0 && afterWrong.interval === 1 && afterWrong.lapses === 1 && afterWrong.ef < r.ef, "Wrong resets reps=0, interval=1, decreases EF");
+
+        // 3. Test real dataset + Daily Queue + 7-day Forecast + Quiz distractors
+        const resp = await fetch("../www/data/kaoyan_words.json");
+        const words = await resp.json();
+        assert(words.length === 6603, "Loaded 6603 words in browser");
+
+        const progress = { 1: r };
+        const plan = SM2.buildDailyQueue(words, progress, { dailyNewLimit: 20, dailyReviewLimit: 80, track: "all_smart" }, "2027-02-01");
+        assert(plan.reviewCount === 1 && plan.newCount === 20 && plan.queue.length === 21, "Daily queue combines 1 due review + 20 new words");
+
+        const forecast = SM2.forecastSchedule(progress, "2027-01-23", 7);
+        assert(forecast.length === 7, "7-day forecast has 7 buckets");
+
+        const idx = QuizEngine.createWordIndex(words);
+        for (let i = 0; i < 30; i++) {
+          const q = QuizEngine.generateQuestion(words[i], idx, "en2cn", null);
+          assert(q.options.length === 4, "Question " + i + " has 4 options");
+          const correctCount = q.options.filter(o => o.isCorrect).length;
+          if (correctCount !== 1) throw new Error("Expected 1 correct option");
+          const labels = new Set(q.options.map(o => o.label));
+          if (labels.size !== 4) throw new Error("Duplicate option labels");
+        }
+        logs.push("PASS: 30 generated 4-choice questions verified (unique labels, exactly 1 correct)");
+
+        // 4. Test storage backup/restore & streak
+        const checkins = {
+          "2026-12-29": { completed: true },
+          "2026-12-30": { completed: true },
+          "2026-12-31": { completed: true },
+        };
+        assert(VocabStore.calculateStreak(checkins, "2026-12-31") === 3, "Streak calculates 3 consecutive days");
+
+        document.getElementById("result").textContent = "ALL_JS_TESTS_PASSED\n" + logs.join("\n");
+      } catch (err) {
+        document.getElementById("result").textContent = "TEST_FAILED\n" + err.stack;
+      }
+    })();
+  </script>
+</body>
+</html>

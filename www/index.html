@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2E5BFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="研词打卡" />
+  <title>研词打卡 · 考研英语 SM-2 记忆曲线背词 App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部状态头 -->
+    <header class="top-bar" id="topBar">
+      <div class="top-bar-left">
+        <span class="brand-badge">研</span>
+        <div>
+          <h1 class="top-title" id="topTitle">研词打卡</h1>
+          <p class="top-subtitle" id="topSubtitle">2027考研英语大纲 · 近10年重点精注</p>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <div class="streak-pill" id="streakPill" title="连续打卡天数">
+          <span class="streak-fire">🔥</span>
+          <span id="streakCount">0</span>天
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" aria-label="切换深色模式" title="切换深色/浅色模式">🌙</button>
+      </div>
+    </header>
+
+    <!-- 加载骨架屏 -->
+    <div id="loadingView" class="loading-overlay">
+      <div class="spinner"></div>
+      <p class="loading-text">正在加载 6,603 考研大纲词库...</p>
+    </div>
+
+    <!-- 主内容区域 -->
+    <main class="main-content" id="mainContent">
+      <!-- Tab 1: 今日打卡 -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="hero-card">
+          <div class="hero-header">
+            <div>
+              <span class="hero-date" id="homeDateLabel">今日记忆任务</span>
+              <h2 class="hero-headline" id="homeHeadline">准备开始今日挑战</h2>
+            </div>
+            <div class="checkin-badge" id="homeCheckinBadge">未打卡</div>
+          </div>
+
+          <div class="task-metrics">
+            <div class="metric-box">
+              <div class="metric-num review-color" id="homeDueCount">0</div>
+              <div class="metric-label">SM-2 待复习</div>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-box">
+              <div class="metric-num new-color" id="homeNewCount">20</div>
+              <div class="metric-label">今日待学新词</div>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-box">
+              <div class="metric-num done-color" id="homeDoneToday">0</div>
+              <div class="metric-label">今日已答题</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-label-row">
+              <span id="homeProgressText">今日任务进度 0%</span>
+              <span id="homeAccuracyText">正确率 --</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="homeProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn-primary btn-lg" id="startChallengeBtn">
+              <span>开始今日选择题挑战</span>
+              <span class="btn-arrow">→</span>
+            </button>
+            <button class="btn-secondary hidden" id="bonusSprintBtn">加练 10 词巩固冲刺</button>
+          </div>
+        </div>
+
+        <!-- 词书轨道快切 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>背诵词书轨道</h3>
+            <span class="card-hint" id="currentTrackHint">智能全库</span>
+          </div>
+          <div class="track-grid" id="trackGrid">
+            <button class="track-chip active" data-track="all_smart">
+              <span class="track-name">智能全库</span>
+              <span class="track-sub">6,603词 · 优先10年重点</span>
+            </button>
+            <button class="track-chip" data-track="core_10y">
+              <span class="track-name">🔥 近10年高频</span>
+              <span class="track-sub">546词 · 2017-2026精注</span>
+            </button>
+            <button class="track-chip" data-track="familiar_uncommon">
+              <span class="track-name">⚡ 熟词僻义专项</span>
+              <span class="track-sub">145词 · 避坑必拿分</span>
+            </button>
+            <button class="track-chip" data-track="must_know">
+              <span class="track-name">红宝书必考词</span>
+              <span class="track-sub">2,990词 · 核心提分</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 未来 7 天 SM-2 记忆曲线预测 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>未来 7 天记忆曲线复习负荷</h3>
+            <span class="card-hint">SM-2 动态排期</span>
+          </div>
+          <div class="forecast-chart" id="forecastChart"></div>
+        </div>
+
+        <!-- 总掌握概览 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>考研词库攻克总览</h3>
+            <span class="card-hint" id="overallMasteredRatio">0 / 6603</span>
+          </div>
+          <div class="overview-bars">
+            <div class="ov-row">
+              <div class="ov-info">
+                <span>🔥 近10年重点词义</span>
+                <strong id="ovCore10yText">0 / 546</strong>
+              </div>
+              <div class="ov-track"><div class="ov-fill gold" id="ovCore10yBar" style="width:0%"></div></div>
+            </div>
+            <div class="ov-row">
+              <div class="ov-info">
+                <span>⚡ 必考熟词僻义</span>
+                <strong id="ovFuText">0 / 145</strong>
+              </div>
+              <div class="ov-track"><div class="ov-fill amber" id="ovFuBar" style="width:0%"></div></div>
+            </div>
+            <div class="ov-row">
+              <div class="ov-info">
+                <span>📘 全库已学进度</span>
+                <strong id="ovAllText">0 / 6603</strong>
+              </div>
+              <div class="ov-track"><div class="ov-fill primary" id="ovAllBar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 词库检索 -->
+      <section id="tab-dict" class="tab-panel">
+        <div class="search-sticky">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="dictSearchInput" placeholder="搜索英文单词或中文释义（如 address / 解决）" autocomplete="off" />
+            <button id="dictClearBtn" class="clear-btn hidden" aria-label="清空搜索">✕</button>
+          </div>
+          <div class="filter-scroll" id="dictFilterRow">
+            <button class="filter-pill active" data-filter="all">全部词库</button>
+            <button class="filter-pill" data-filter="core_10y">🔥 近10年重点</button>
+            <button class="filter-pill" data-filter="fu">⚡ 熟词僻义</button>
+            <button class="filter-pill" data-filter="wrong">❌ 错题本</button>
+            <button class="filter-pill" data-filter="fav">⭐ 收藏夹</button>
+            <button class="filter-pill" data-filter="mastered">✅ 已掌握</button>
+          </div>
+          <div class="dict-count-bar">
+            <span id="dictResultCount">共 6,603 个词条</span>
+            <button class="text-btn hidden" id="practiceFilteredBtn">专练当前错题/收藏 →</button>
+          </div>
+        </div>
+
+        <div class="word-list" id="dictWordList"></div>
+        <button class="btn-secondary load-more-btn hidden" id="dictLoadMoreBtn">加载更多词条</button>
+      </section>
+
+      <!-- Tab 3: 曲线与打卡统计 -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val primary-text" id="statStreak">0</div>
+            <div class="stat-lbl">连续打卡(天)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val green-text" id="statMastered">0</div>
+            <div class="stat-lbl">已彻底掌握</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val amber-text" id="statLearning">0</div>
+            <div class="stat-lbl">曲线巩固中</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val purple-text" id="statRetention">--%</div>
+            <div class="stat-lbl">平均记忆留存</div>
+          </div>
+        </div>
+
+        <!-- 打卡日历 -->
+        <div class="card">
+          <div class="card-head">
+            <h3 id="calendarMonthTitle">本月打卡日历</h3>
+            <div class="cal-nav">
+              <button class="icon-btn-sm" id="calPrevBtn">‹</button>
+              <button class="icon-btn-sm" id="calNextBtn">›</button>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div class="cal-grid" id="calendarGrid"></div>
+          <div class="cal-legend">
+            <span><i class="dot done"></i>已打卡</span>
+            <span><i class="dot today"></i>今天</span>
+            <span id="calTotalCheckins">累计打卡 0 天</span>
+          </div>
+        </div>
+
+        <!-- SM-2 算法原理说明卡片 -->
+        <div class="card info-card">
+          <div class="card-head">
+            <h3>SM-2 动态记忆曲线机制</h3>
+            <span class="badge-blue">科学抗遗忘</span>
+          </div>
+          <ul class="sm2-explain-list">
+            <li><strong>⚡ 秒答掌握（≤3.5秒）：</strong>记忆质量 q=5，易度因子 EF 提升，复习间隔加速拉长（1天→6天→16天→42天…）。</li>
+            <li><strong>✅ 清晰回忆（3.5~8秒）：</strong>记忆质量 q=4，按当前 EF 稳步拉长复习周期。</li>
+            <li><strong>🤔 犹豫想起 / 看提示：</strong>记忆质量 q=3，略降 EF 并缩短下次间隔，防止考前遗忘。</li>
+            <li><strong>🔁 选错 / 不认识：</strong>立即触发<strong>本轮错题回炉重测</strong>，并将下次 SM-2 复习重置为<strong>明天必复现</strong>。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Tab 4: 设置与数据备份 -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>每日挑战计划设置</h3>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">每日新词目标</div>
+              <div class="setting-desc">建议 20~30 词，配合曲线复习不易积压</div>
+            </div>
+            <select id="setDailyNew" class="setting-select">
+              <option value="10">10 词/天</option>
+              <option value="20">20 词/天</option>
+              <option value="30">30 词/天</option>
+              <option value="50">50 词/天</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">每日复习上限</div>
+              <div class="setting-desc">避免多日断签后复习积压过重</div>
+            </div>
+            <select id="setDailyReview" class="setting-select">
+              <option value="40">40 词</option>
+              <option value="80">80 词</option>
+              <option value="120">120 词</option>
+              <option value="999">不限</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">选择题挑战题型</div>
+              <div class="setting-desc">混合模式会在高熟练度词自动加入「汉选英」</div>
+            </div>
+            <select id="setQuizMode" class="setting-select">
+              <option value="en2cn">英选汉（推荐）</option>
+              <option value="mixed">智能混合模式</option>
+              <option value="cn2en">汉选英（强化）</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">自动发音朗读</div>
+              <div class="setting-desc">出题或核对答案时自动播报单词读音</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setAutoSpeak" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">发音口音</div>
+              <div class="setting-desc">使用系统离线/在线语音引擎</div>
+            </div>
+            <select id="setAccent" class="setting-select">
+              <option value="en-US">美式英语 (US)</option>
+              <option value="en-GB">英式英语 (UK)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>学习进度备份与管理</h3>
+          </div>
+          <div class="backup-actions">
+            <button class="btn-secondary" id="exportDataBtn">📤 导出备份 JSON</button>
+            <button class="btn-secondary" id="importDataBtn">📥 导入恢复进度</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+          </div>
+          <button class="btn-danger-outline" id="resetProgressBtn">清空所有学习记录与打卡数据</button>
+        </div>
+
+        <div class="app-footer-info">
+          <p>研词打卡 v1.0 · 2027 考研英语完整大纲词库（6,603 词）</p>
+          <p>离线可用 · 支持 Capacitor 打包为 Android APK / iOS App</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部原生感 Tab 导航栏 -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">今日打卡</span>
+      </button>
+      <button class="nav-item" data-tab="dict">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">考研词库</span>
+      </button>
+      <button class="nav-item" data-tab="stats">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">记忆曲线</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">计划设置</span>
+      </button>
+    </nav>
+
+    <!-- 全屏沉浸式选择题挑战视图 -->
+    <div id="quizOverlay" class="quiz-overlay hidden" role="dialog" aria-modal="true">
+      <div class="quiz-topbar">
+        <button class="icon-btn" id="quizCloseBtn" aria-label="返回首页">✕</button>
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-meta">
+            <span id="quizCounter">1 / 20</span>
+            <span class="quiz-type-badge" id="quizTypeBadge">新词</span>
+          </div>
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quizProgressFill" style="width: 5%"></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="quizFavBtn" aria-label="收藏单词">☆</button>
+      </div>
+
+      <div class="quiz-body" id="quizBody">
+        <!-- 题目展示卡片 -->
+        <div class="quiz-word-card">
+          <div class="quiz-badges-row" id="quizBadgesRow"></div>
+          <div class="quiz-prompt" id="quizPrompt">address</div>
+          <div class="quiz-meta-row">
+            <span class="quiz-pos-tag" id="quizPosTag">v.</span>
+            <button class="speak-btn" id="quizSpeakBtn">🔊 朗读</button>
+            <span class="quiz-sm2-mini" id="quizSm2Mini">首次学习</span>
+          </div>
+        </div>
+
+        <!-- 四选一选项列表 -->
+        <div class="options-list" id="quizOptions"></div>
+
+        <!-- 底部辅助按钮（答题前） -->
+        <div class="quiz-helper-row" id="quizHelperRow">
+          <button class="hint-btn" id="quizHintBtn">💡 查看词组提示</button>
+          <button class="dontknow-btn" id="quizDontKnowBtn">不认识 / 直接看解析</button>
+        </div>
+
+        <div class="hint-banner hidden" id="quizHintBanner"></div>
+
+        <!-- 答题后解析与近10年重点标注卡片 -->
+        <div class="feedback-card hidden" id="quizFeedbackCard">
+          <div class="fb-header" id="fbHeader">
+            <span class="fb-status" id="fbStatusText">⚡ 秒答掌握</span>
+            <span class="fb-next" id="fbNextReview">下次复习：1天后 (EF 2.60)</span>
+          </div>
+
+          <!-- 近 10 年考研重点词义高亮框 -->
+          <div class="key10-box hidden" id="fbKey10Box">
+            <div class="key10-title-row">
+              <span class="key10-tag" id="fbKey10Tag">🔥 近10年考研重点词义</span>
+              <div class="years-pills" id="fbYearsPills"></div>
+            </div>
+            <div class="key10-meaning" id="fbKey10Meaning"></div>
+            <div class="key10-tip" id="fbKey10Tip"></div>
+          </div>
+
+          <!-- 完整大纲释义 -->
+          <div class="fb-section">
+            <div class="fb-sec-label">完整考研大纲释义</div>
+            <div class="fb-full-meaning" id="fbFullMeaning"></div>
+          </div>
+
+          <!-- 高频真题搭配 -->
+          <div class="fb-section hidden" id="fbPhrasesBox">
+            <div class="fb-sec-label">考研常考搭配</div>
+            <div class="fb-phrases-list" id="fbPhrasesList"></div>
+          </div>
+
+          <button class="btn-primary btn-lg fb-next-btn" id="quizNextBtn">下一题 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 今日打卡成功弹窗 -->
+    <div id="completeModal" class="modal-backdrop hidden">
+      <div class="modal-card celebration-card">
+        <div class="celeb-icon">🏆</div>
+        <h2 id="celebTitle">今日打卡成功！</h2>
+        <p class="celeb-sub" id="celebSub">已按 SM-2 记忆曲线安排下次最佳复习时机</p>
+        <div class="celeb-stats">
+          <div><strong id="celebCount">20</strong><span>完成词数</span></div>
+          <div><strong id="celebAcc">92%</strong><span>本轮正确率</span></div>
+          <div><strong id="celebStreak">1天</strong><span>连续打卡</span></div>
+        </div>
+        <button class="btn-primary btn-lg" id="celebDoneBtn">返回主页查看曲线</button>
+        <button class="btn-secondary celeb-bonus-btn" id="celebBonusBtn">趁热打铁 · 加练 10 词</button>
+      </div>
+    </div>
+
+    <!-- 词条详情抽屉 -->
+    <div id="wordDetailModal" class="modal-backdrop sheet-backdrop hidden">
+      <div class="sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <h2 class="sheet-word" id="detailWord">address</h2>
+            <div class="sheet-badges" id="detailBadges"></div>
+          </div>
+          <div class="sheet-head-actions">
+            <button class="icon-btn" id="detailSpeakBtn" aria-label="朗读">🔊</button>
+            <button class="icon-btn" id="detailFavBtn" aria-label="收藏">☆</button>
+            <button class="icon-btn" id="detailCloseBtn" aria-label="关闭">✕</button>
+          </div>
+        </div>
+        <div class="sheet-body" id="detailBody"></div>
+      </div>
+    </div>
+
+    <!-- 全局轻量提示 Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="./js/sm2.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/quiz.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
